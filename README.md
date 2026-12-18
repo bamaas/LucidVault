@@ -80,6 +80,7 @@ Environment variables configure the service. CLI flags control one-off operation
 | `ENRICH_BASE_URL` | Yes | - | Base URL of an OpenAI-compatible chat completions API - the URL `/chat/completions` is appended to (usually ends in `/v1`). Ollama Cloud: `https://ollama.com/v1`. Self-hosted Ollama: `http://<host>:11434/v1`. Ollama's native root (`http://host:11434`, no `/v1`) does not work. Deprecated fallback: `OLLAMA_BASE_URL` (an Ollama root - `/v1` is appended for you - logs a deprecation warning). |
 | `ENRICH_API_KEY` | No | - | API key for the Enrichment Backend. Leave unset for a keyless endpoint (e.g. self-hosted Ollama) - no `Authorization` header is sent. Deprecated fallback: `OLLAMA_API_KEY`. |
 | `VAULT_PATH` | Yes | `/vault` (Docker) | Path to vault |
+| `DB_PATH` | No | `$VAULT_PATH/.lucidvault.db` | Path to the SQLite state database. Set it to a path outside the vault when the vault directory is synced by another tool (Obsidian LiveSync, Syncthing, ...), so the live database and its `-wal`/`-shm` files are never synced. The pipeline and the MCP server must see the same file. |
 | `RAINDROP_ACCESS_TOKEN` | No | - | Enables Raindrop.io as an inbox feeder. When set, bookmarks are synced to `inbox/` automatically. |
 | `ENRICH_MODEL` | Yes | - | LLM model for enrichment. Pick one from <https://ollama.com/search?c=cloud> (or `ollama list` on a self-hosted server), or whatever your OpenAI-compatible endpoint serves. Deprecated fallback: `OLLAMA_MODEL`. |
 | `POLL_INTERVAL` | No | `5m` | How often to check for new inbox items |

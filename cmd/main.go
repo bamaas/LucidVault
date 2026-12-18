@@ -108,7 +108,8 @@ func main() {
 	slog.Info("vault initialized", "path", vaultPath)
 
 	// Initialize SQLite store
-	dbPath := filepath.Join(vaultPath, ".lucidvault.db")
+	dbPath := resolveDBPath(vaultPath)
+	slog.Info("database path", "path", dbPath)
 	db, err := store.New(dbPath)
 	if err != nil {
 		slog.Error("failed to initialize database", "error", err)
@@ -1260,6 +1261,18 @@ func logClaudeMDUpsertResult(status claudemd.Status, err error, claudeMDPath, cl
 	}
 }
 
+// resolveDBPath returns the SQLite state database path: DB_PATH when set,
+// otherwise .lucidvault.db in the vault root. Setting DB_PATH keeps the
+// database (and its -wal/-shm files) out of the vault, so a tool that syncs
+// the vault directory, such as Obsidian LiveSync, cannot copy or overwrite a
+// live database.
+func resolveDBPath(vaultPath string) string {
+	if p := strings.TrimSpace(os.Getenv("DB_PATH")); p != "" {
+		return p
+	}
+	return filepath.Join(vaultPath, ".lucidvault.db")
+}
+
 // parseBoolEnv reads a boolean environment variable, returning false when the
 // variable is unset, empty, or not parseable as a bool.
 func parseBoolEnv(key string) bool {
@@ -1440,7 +1453,7 @@ func runMCP(args []string) {
 	if vaultPath == "" {
 		vaultPath = "/vault"
 	}
-	dbPath := filepath.Join(vaultPath, ".lucidvault.db")
+	dbPath := resolveDBPath(vaultPath)
 	mcpserver.Run(vaultPath, *httpAddr, dbPath, parseBoolEnv("MCP_READ_TOOLS"))
 }
 
